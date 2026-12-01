@@ -8,4 +8,32 @@ received = [
 
 
 
+def calculate_drift(expected_values: list[int], received_values: list[int]) -> list[int]:
+    """Calculate the absolute drift for each pair of readings.
+
+    :param expected_values: The values that were expected.
+    :param received_values: The values that were actually received.
+    :return: A list containing the absolute drift at each position.
+    """
+    drift = []
+    for index in range(len(expected_values)):
+        absolute_drift = abs(expected_values[index] - received_values[index])
+        drift.append(absolute_drift)
+    return drift
+
+
+drift = calculate_drift(expected, received)
+
+for index in range(len(expected)):
+    print("Expected:", expected[index])
+    print("Received:", received[index])
+    print("Drift:   ", drift[index])
+    print()
+
+total_drift = sum(drift)
+average_drift = total_drift / len(drift)
+
+print("Total Drift:", total_drift)
+print("Average Drift:", average_drift)
+
 

@@ -5,3 +5,78 @@ expected = [
 received = [
     41, 67, 89, 6, 40, 40, 55, 4, 80, 26, 24, 21, 60, 59, 85, 98, 49, 53, 22, 28, 86, 47, 12, 21, 17, 39, 48, 33, 19, 50, 11, 86, 84, 62, 14, 41, 1, 71, 10, 83, 34, 82, 58, 8, 8, 46, 31, 4, 83, 58, 87, 100, 53, 21, 56, 53, 73, 22, 70, 14, 50, 101, 63, 20, 59, 3, 61, 5, 18, 58, 85, 68, 89, 55, 65, 50, 14, 104, 2, 1, 47, 27, 6, 88, 6, 43, 77, 13, 43, 66, 11, 93, 94, 53, 68, 6, 53, 36, 101, 81, 40, 12, 3, 63, 16, 14, 66, 103, 76, 50, 83, 35, 24, 9, 43, 11, 70, 21, 64, 13, 26, 72, 57, 10, 50, 84, 21, 27, 53, 7, 4, 58, 61, 19, 82, 3, 90, 10, 13, 67, 73, 27, 83, 80, 80, 32, 88, 61, 109, 30, 54, 70, 103, 92, 18, 80, 18, 96, 91, 76, 79, 67, 14, 76, 5, 83, 45, 35, 93, 18, 82, 78, 6, 61, 56, 15, 26, 88, 13, 81, 92, 59, 22, 54, 35, 76, 20, 56, 24, 15, 34, 77, 38, 34, 83, 86, 70, 48, 30, 29
 ]
+
+
+def calculate_drift(expected_values: list[int], received_values: list[int]) -> list[int]:
+    """Calculate the absolute drift for each pair of readings.
+
+    :param expected_values: The values that were expected.
+    :param received_values: The values that were actually received.
+    :return: A list containing the absolute drift at each position.
+    """
+    drift = []
+    for index in range(len(expected_values)):
+        absolute_drift = abs(expected_values[index] - received_values[index])
+        drift.append(absolute_drift)
+    return drift
+
+
+drift = calculate_drift(expected, received)
+
+for index in range(len(expected)):
+    print("Expected:", expected[index])
+    print("Received:", received[index])
+    print("Drift:   ", drift[index])
+    print()
+
+total_drift = sum(drift)
+average_drift = total_drift / len(drift)
+
+print("Total Drift:", total_drift)
+print("Average Drift:", average_drift)
+
+positive_drift = 0
+negative_drift = 0
+
+for index in range(len(expected)):
+    if received[index] > expected[index]:
+        positive_drift += 1
+    elif received[index] < expected[index]:
+        negative_drift += 1
+
+print("\nPositive Drift:", positive_drift)
+print("Negative Drift:", negative_drift)
+
+while True:
+    try:
+        excellent_threshold = float(input("Excellent Signal Threshold: "))
+        acceptable_threshold = float(input("Acceptable Signal Threshold: "))
+    except ValueError:
+        print("Enter valid numbers for both thresholds.")
+        continue
+
+    if excellent_threshold < 0 or acceptable_threshold < 0:
+        print("Enter numbers that are 0 or greater.")
+    elif acceptable_threshold < excellent_threshold:
+        print("The acceptable threshold cannot be less than the excellent threshold.")
+    else:
+        break
+
+    print("\nPlease enter both thresholds again.")
+    print("Make sure they are valid. Thus, the excellent threshold is less than or equal to the acceptable threshold, and both thresholds are greater than or equal to 0.\n")
+
+excellent_count = 0
+acceptable_count = 0
+poor_count = 0
+
+for value in drift:
+    if value <= excellent_threshold:
+        excellent_count += 1
+    elif value <= acceptable_threshold:
+        acceptable_count += 1
+    else:
+        poor_count += 1
+
+print("\nExcellent:", excellent_count)
+print("Acceptable:", acceptable_count)
+print("Poor:", poor_count)
